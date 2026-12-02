@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ArrowDownRight, ArrowUpRight, Code2, Github, Linkedin, Mail, Moon, Sun, Sparkles, ChevronDown, Search, Minus, Plus } from "lucide-react";
+import { ArrowDownRight, ArrowUpRight, Code2, Github, Linkedin, Mail, Moon, Sun, Sparkles, ChevronDown, Search } from "lucide-react";
 import { profile } from "../data/profile";
 import heroLight from "../assets/hero.jpg";
 import heroDark from "../assets/hero-dark.png";
@@ -8,7 +8,6 @@ export default function StudioPage({ dark, setDark, portfolioStyle, setPortfolio
   const [projectFilter, setProjectFilter] = useState("All projects");
   const [query, setQuery] = useState("");
   const [projectPage, setProjectPage] = useState(1);
-  const [fontScale, setFontScale] = useState(() => Number(localStorage.getItem("studio-font-scale")) || 1);
   const projectsPerPage = 6;
   const categories = ["All projects", "Featured", "Other"];
   const projects = useMemo(() => profile.projects.filter((project) => {
@@ -20,7 +19,6 @@ export default function StudioPage({ dark, setDark, portfolioStyle, setPortfolio
   const pageCount = Math.max(1, Math.ceil(projects.length / projectsPerPage));
   const visibleProjects = projects.slice((projectPage - 1) * projectsPerPage, projectPage * projectsPerPage);
   useEffect(() => { setProjectPage(1); }, [projectFilter, query]);
-  useEffect(() => { localStorage.setItem("studio-font-scale", String(fontScale)); }, [fontScale]);
   useEffect(() => {
     const observer = new IntersectionObserver((entries) => entries.forEach((entry) => {
       if (entry.isIntersecting) { entry.target.classList.add("studio-revealed"); observer.unobserve(entry.target); }
@@ -31,9 +29,30 @@ export default function StudioPage({ dark, setDark, portfolioStyle, setPortfolio
     });
     return () => observer.disconnect();
   }, [projectPage, projects]);
-  const featuredSkills = ["AI products", "Full-stack systems", "Product engineering", "Quality & testing"];
+  const featuredSkills = ["AI products", "Full-stack systems", "Product engineering", "Quality & testing", "Web & mobile apps", "Cloud & deployments", "APIs & integrations", "Responsive interfaces"];
   return (
-    <div className={`studio-page ${dark ? "studio-dark" : ""}`} style={{ "--studio-font-scale": fontScale }}>
+    <div className={`studio-page ${dark ? "studio-dark" : ""}`} onPointerMove={(event) => {
+      const hero = event.currentTarget.querySelector(".studio-hero");
+      if (!hero) return;
+      const box = hero.getBoundingClientRect();
+      if (event.clientY < box.top || event.clientY > box.bottom) {
+        if (hero.style.getPropertyValue("--glow-opacity")) {
+          hero.style.removeProperty("--pointer-x");
+          hero.style.removeProperty("--pointer-y");
+          hero.style.removeProperty("--glow-opacity");
+        }
+        return;
+      }
+      const glowLeft = box.left + (box.width - window.innerWidth) / 2;
+      hero.style.setProperty("--pointer-x", `${event.clientX - glowLeft}px`);
+      hero.style.setProperty("--pointer-y", `${event.clientY - box.top}px`);
+      hero.style.setProperty("--glow-opacity", "1");
+    }} onPointerLeave={(event) => {
+      const hero = event.currentTarget.querySelector(".studio-hero");
+      hero?.style.removeProperty("--pointer-x");
+      hero?.style.removeProperty("--pointer-y");
+      hero?.style.removeProperty("--glow-opacity");
+    }}>
       <div className="studio-shell">
         <header className="studio-nav">
           <a className="studio-brand" href="#home" aria-label="Back to top">DT<span>®</span></a>
@@ -42,13 +61,12 @@ export default function StudioPage({ dark, setDark, portfolioStyle, setPortfolio
           </nav>
           <div className="studio-controls">
             <label className="studio-style-select"><span className="style-dot"/><select aria-label="Portfolio layout" value={portfolioStyle} onChange={(event) => setPortfolioStyle(event.target.value)}><option value="studio">Studio layout</option><option value="resume">Resume layout</option></select><ChevronDown size={13}/></label>
-            <div className="studio-font-controls" aria-label="Font size"><button onClick={() => setFontScale((size) => Math.max(0.9, Number((size - 0.1).toFixed(1))))} aria-label="Decrease font size" disabled={fontScale <= 0.9}><Minus size={13}/></button><span>{Math.round(fontScale * 100)}%</span><button onClick={() => setFontScale((size) => Math.min(1.2, Number((size + 0.1).toFixed(1))))} aria-label="Increase font size" disabled={fontScale >= 1.2}><Plus size={13}/></button></div>
             <button className="studio-icon-button" onClick={() => setDark(!dark)} aria-label={dark ? "Switch to light theme" : "Switch to dark theme"}>{dark ? <Sun size={16} /> : <Moon size={16} />}</button>
           </div>
         </header>
 
         <main id="home">
-          <section className="studio-hero" onPointerMove={(event) => { const box = event.currentTarget.getBoundingClientRect(); const x = (event.clientX - box.left) / box.width; const y = (event.clientY - box.top) / box.height; event.currentTarget.style.setProperty("--pointer-x", `${event.clientX - box.left}px`); event.currentTarget.style.setProperty("--pointer-y", `${event.clientY - box.top}px`); event.currentTarget.style.setProperty("--tilt-x", `${(x - 0.5) * 8}deg`); event.currentTarget.style.setProperty("--tilt-y", `${(0.5 - y) * 6}deg`); }} onPointerLeave={(event) => { event.currentTarget.style.setProperty("--tilt-x", "0deg"); event.currentTarget.style.setProperty("--tilt-y", "0deg"); }}>
+          <section className="studio-hero">
             <div className="studio-hero-copy">
               <div className="studio-eyebrow"><span className="availability-dot" /> AVAILABLE FOR SELECT PROJECTS <span className="eyebrow-year">2026</span></div>
               <h1>Building digital<br />things with <span>intention.</span></h1>
@@ -57,10 +75,10 @@ export default function StudioPage({ dark, setDark, portfolioStyle, setPortfolio
               <div className="studio-hero-actions"><a className="studio-primary" href="#work">Explore selected work <ArrowDownRight size={16} /></a><a className="studio-text-link" href={`mailto:${profile.links.email}`}>Let’s talk <ArrowUpRight size={15} /></a></div>
               <div className="studio-meta"><span>{profile.location}</span><span>FULL-STACK · AI · PRODUCT</span></div>
             </div>
-            <div className="studio-portrait-wrap"><div className="portrait-orbit orbit-one"/><div className="portrait-orbit orbit-two"/><div className="portrait-card"><img src={dark ? heroDark : heroLight} alt="Portrait of Diogenes Tayam"/><div className="portrait-label"><span>INDEPENDENT DEVELOPER</span><span>PH · 2026</span></div></div><div className="portrait-sticker"><Sparkles size={17}/><span>IDEAS →<br/>INTERFACES</span></div><div className="portrait-index">01 / 04</div></div>
+            <div className="studio-portrait-wrap"><div className="portrait-orbit orbit-one"/><div className="portrait-orbit orbit-two"/><div className="portrait-card" onPointerMove={(event) => { const box = event.currentTarget.getBoundingClientRect(); event.currentTarget.style.setProperty("--portrait-pointer-x", `${((event.clientX - box.left) / box.width) * 100}%`); event.currentTarget.style.setProperty("--portrait-pointer-y", `${((event.clientY - box.top) / box.height) * 100}%`); }}><img src={dark ? heroDark : heroLight} alt="Portrait of Diogenes Tayam"/><div className="portrait-label"><span>INDEPENDENT DEVELOPER</span><span>PH · 2026</span></div></div><div className="portrait-sticker"><Sparkles size={17}/><span>IDEAS →<br/>INTERFACES</span></div><div className="portrait-index">01 / 04</div></div>
           </section>
 
-          <section className="studio-marquee" aria-label="Areas of focus"><div>{[...featuredSkills, ...featuredSkills].map((skill, i) => <span key={`${skill}-${i}`}><i>✳</i>{skill}</span>)}</div></section>
+          <section className="studio-marquee" aria-label="Areas of focus"><div className="studio-marquee-track"><div className="studio-marquee-group">{featuredSkills.map((skill) => <span key={skill}><i>✳</i>{skill}</span>)}</div><div className="studio-marquee-group" aria-hidden="true">{featuredSkills.map((skill) => <span key={skill}><i>✳</i>{skill}</span>)}</div></div></section>
 
           <section id="work" className="studio-section">
             <div className="studio-section-heading"><div><p className="studio-kicker">01 — PROJECT ARCHIVE · {projects.length} PROJECTS</p><h2>Built to make<br/>a difference<span>.</span></h2></div><p className="section-aside">Products, platforms, and systems I’ve helped bring to life. Search or filter the full project archive.</p></div>

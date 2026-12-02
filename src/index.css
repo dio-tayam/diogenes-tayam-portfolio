@@ -62,3 +62,47 @@ body,
 @media(max-width:760px){.studio-controls{gap:4px}.studio-font-controls{gap:2px;padding:2px 4px}.studio-font-controls button{width:21px;height:21px}.studio-font-controls span{font-size:9px;min-width:28px}.studio-style-select{padding:0 7px;gap:5px}.studio-style-select select{font-size:9px;max-width:82px}.studio-search{min-width:0}.studio-search input{font-size:14px;width:100%}.studio-filters button{font-size:11px}.studio-hero::before{display:none}.studio-portrait-wrap::after{width:180px;height:180px}.studio-footer{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.availability-dot,.style-dot,.studio-portrait-wrap::after{animation:none}}
 .studio-style-select select{appearance:none;-webkit-appearance:none;-moz-appearance:none;padding-right:2px}.studio-contact h2 span,.studio-section h2 span,.studio-note>p span{color:var(--studio-blue)}.studio-nav nav a span,.role-date span,.studio-cert:hover{color:var(--studio-blue)}.studio-cert:hover{border-color:var(--studio-blue)}.studio-note{background:color-mix(in srgb,var(--studio-blue) 8%,var(--studio-bg));color:var(--studio-ink)}.studio-dark .studio-note{background:color-mix(in srgb,var(--studio-blue) 13%,var(--studio-bg));color:var(--studio-ink)}.studio-project-details[open] summary{color:var(--studio-blue)}.studio-interests>div span:hover{border-color:var(--studio-blue);color:var(--studio-blue);background:color-mix(in srgb,var(--studio-blue) 7%,var(--studio-bg))}
+
+@media(max-width:900px){
+  .studio-nav{height:auto;min-height:67px;padding:13px 0 11px;display:grid;grid-template-columns:auto minmax(0,1fr);row-gap:10px}
+  .studio-brand{grid-column:1;grid-row:1}
+  .studio-controls{grid-column:2;grid-row:1;justify-self:end;gap:8px}
+  .studio-style-select{height:35px;padding:0 10px;gap:7px}
+  .studio-style-select select{max-width:none;font-size:10px}
+  .studio-nav nav{grid-column:1/-1;grid-row:2;width:100%;min-width:0;justify-content:space-between;gap:8px;overflow-x:auto;padding:2px 0;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .studio-nav nav::-webkit-scrollbar{display:none}
+  .studio-nav nav a{display:inline-flex;font-size:9px;white-space:nowrap;padding:5px 0}
+  .studio-nav nav a:nth-child(3){display:inline-flex}
+  .studio-nav nav a span{display:none}
+}
+@media(max-width:390px){
+  .studio-nav nav{gap:6px}
+  .studio-nav nav a{font-size:8px}
+  .studio-brand{font-size:19px}
+}
+@media(min-width:901px){
+  .studio-nav nav{gap:30px}
+  .studio-nav nav a{font-size:12px}
+  .studio-style-select select{font-size:12px}
+  .studio-hero{grid-template-columns:1.05fr .95fr;gap:2%}
+  .portrait-card{width:min(84%,350px);height:420px}
+}
+.studio-hero .portrait-card{transform:none;transition:transform .28s ease,box-shadow .28s ease}
+.portrait-card img{transition:filter .28s ease,transform .28s ease}
+.portrait-card::after{content:"";position:absolute;inset:12px 12px 42px;z-index:2;pointer-events:none;background:radial-gradient(circle at var(--portrait-pointer-x,50%) var(--portrait-pointer-y,50%),rgba(255,255,255,.3),transparent 42%);opacity:0;transition:opacity .2s ease;mix-blend-mode:screen}
+.portrait-card:hover{transform:translateY(-5px);box-shadow:0 30px 75px color-mix(in srgb,var(--studio-blue) 20%,transparent)}
+.portrait-card:hover img{filter:saturate(1);transform:scale(1.015)}
+.portrait-card:hover::after{opacity:.9}
+@media(prefers-reduced-motion:reduce){
+  .studio-hero .portrait-card,.portrait-card img{transition:none}
+  .portrait-card:hover{transform:none}
+  .portrait-card:hover img{transform:none}
+}
+.studio-marquee{width:100vw;margin-left:calc(50% - 50vw)}
+.studio-marquee>div.studio-marquee-track{display:flex;width:max-content;justify-content:flex-start;gap:0;animation:studio-marquee-loop 26s linear infinite}
+.studio-marquee-group{display:flex;flex:0 0 max(100vw,680px);align-items:center;justify-content:space-around;gap:20px;padding:0 5vw;box-sizing:border-box}
+.studio-marquee-group>span{flex:none}
+@keyframes studio-marquee-loop{to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.studio-marquee>div.studio-marquee-track{animation:none}}
+.studio-hero{overflow:visible}
+.studio-hero::before{inset:0;left:calc(50% - 50vw);right:calc(50% - 50vw);opacity:var(--glow-opacity,0)}
