@@ -33,7 +33,7 @@ export default function Hero({ dark, setDark, portfolioStyle, setPortfolioStyle 
 
   const handleDownloadCv = () => {
     const link = document.createElement("a");
-    link.href = "/diogenes-tayam-portfolio/resume.pdf";
+    link.href = `${import.meta.env.BASE_URL}resume.pdf`;
     link.download = "Diogenes-Tayam-Resume.pdf";
     link.target = "_blank";
     document.body.appendChild(link);

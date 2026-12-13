@@ -100,6 +100,9 @@ function Login({ onLogin }) {
 
 function FilesTab({ token }) {
   const [folder, setFolder] = useState("certificates");
+  const [resumeFile, setResumeFile] = useState(null);
+  const [resumeStatus, setResumeStatus] = useState(null);
+  const [resumeBusy, setResumeBusy] = useState(false);
   const [file, setFile] = useState(null);
   const [name, setName] = useState("");
   const [status, setStatus] = useState(null);
@@ -108,6 +111,27 @@ function FilesTab({ token }) {
 
   const repoPath = `public/${folder ? `${folder}/` : ""}${name}`;
   const sitePath = `${SITE_BASE}${folder ? `${folder}/` : ""}${name}`;
+
+  const uploadResume = async () => {
+    if (!resumeFile) return;
+    setResumeBusy(true);
+    setResumeStatus(null);
+    try {
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(reader.error);
+        reader.readAsDataURL(resumeFile);
+      });
+      const existing = await getFileSha(token, "public/resume.pdf");
+      const res = await putFile(token, "public/resume.pdf", String(dataUrl).split(",")[1], `${existing ? "Update" : "Add"} public/resume.pdf via admin`, existing);
+      setResumeStatus({ ok: true, commitUrl: res.commitUrl });
+    } catch (err) {
+      setResumeStatus({ ok: false, message: err.message });
+    } finally {
+      setResumeBusy(false);
+    }
+  };
 
   const upload = async () => {
     setBusy(true);
@@ -133,6 +157,24 @@ function FilesTab({ token }) {
 
   return (
     <div className="space-y-4">
+      <section className="space-y-3 rounded-lg border border-indigo-200 bg-indigo-50/50 p-4">
+        <div>
+          <h2 className="text-sm font-semibold text-zinc-900">Download CV</h2>
+          <p className="mt-1 text-sm text-zinc-600">Replace the PDF used by the public Download CV button. It is saved as <code>public/resume.pdf</code>.</p>
+        </div>
+        <input
+          type="file"
+          accept="application/pdf,.pdf"
+          className="text-sm file:mr-3 file:rounded-md file:border-0 file:bg-white file:px-3 file:py-2 file:text-sm file:font-medium"
+          onChange={(e) => { setResumeFile(e.target.files?.[0] ?? null); setResumeStatus(null); }}
+        />
+        {resumeFile && <p className="text-xs text-zinc-500">Selected: {resumeFile.name} · {(resumeFile.size / 1024 / 1024).toFixed(2)} MB</p>}
+        <button className={btnPrimary} disabled={!resumeFile || resumeBusy || !resumeFile.name.toLowerCase().endsWith(".pdf")} onClick={uploadResume}>
+          {resumeBusy ? <Loader2 size={14} className="animate-spin" /> : <Upload size={14} />} Replace downloadable CV
+        </button>
+        {resumeStatus?.ok && <p className="text-sm text-emerald-800">Updated. <a className="underline" href={resumeStatus.commitUrl} target="_blank" rel="noreferrer">View commit</a>. The new CV is available after the deploy finishes.</p>}
+        {resumeStatus && !resumeStatus.ok && <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-700">{resumeStatus.message}</p>}
+      </section>
       <p className="text-sm text-zinc-600">
         Upload certificates, images or your résumé into <code>public/</code>. Then paste the site path into a field
         (e.g. a seminar's <b>Pdf</b>). Uploading to the root as <code>resume.pdf</code> replaces your résumé.
